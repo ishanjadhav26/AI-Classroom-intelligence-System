@@ -1,0 +1,60 @@
+.wrapper {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--gradient-hero);
+  padding: 20px;
+  position: relative; overflow: hidden;
+}
+.glow {
+  position: absolute; top: 20%; left: 20%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.glow2 {
+  position: absolute; bottom: 20%; right: 20%;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  width: 100%; max-width: 440px;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5), var(--shadow-glow);
+  animation: slideUp 0.4s cubic-bezier(0.4,0,0.2,1);
+  position: relative; z-index: 1;
+}
+.header { text-align: center; margin-bottom: 32px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.logoIcon { font-size: 28px; }
+.logoText { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+.title { font-size: 26px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+.subtitle { font-size: 14px; color: var(--text-muted); }
+.form { display: flex; flex-direction: column; gap: 20px; }
+.demoSection { background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.15); border-radius: var(--radius-md); padding: 14px; }
+.demoTitle { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.demoButtons { display: flex; gap: 8px; }
+.roleSelect { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.roleBtn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 14px; font-weight: 600;
+  transition: var(--transition); cursor: pointer;
+}
+.roleBtn:hover { border-color: var(--accent-blue); color: var(--text-primary); }
+.roleBtnActive {
+  background: rgba(99, 102, 241, 0.15);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+.switchText { text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 24px; }
+.switchLink { color: var(--accent-blue); font-weight: 600; }
+.switchLink:hover { text-decoration: underline; }
