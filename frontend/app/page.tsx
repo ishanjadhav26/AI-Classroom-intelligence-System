@@ -181,15 +181,14 @@ export default function LandingPage() {
         >
           <div className={styles.scene3d}>
             <div className={`${styles.floatCard} ${styles.floatCard1}`}>
-              <div className={styles.floatCardHeader}><span>🤖</span> AI Question Generator</div>
-              <p className={styles.floatCardText}>Generating 15 unique MCQs from lecture...</p>
+              <div className={styles.floatCardHeader}><span>📊</span> Attendance Tracker</div>
+              <p className={styles.floatCardText}>87% attendance today across 6 classes</p>
               <div className={styles.floatCardProgress}>
-                <div className={styles.floatCardProgressFill} style={{ width: '70%' }} />
+                <div className={styles.floatCardProgressFill} style={{ width: '87%' }} />
               </div>
               <div className={styles.floatCardTags}>
-                <span className={styles.tag}>Physics</span>
-                <span className={styles.tag}>MCQ</span>
-                <span className={styles.tag}>15 Qs</span>
+                <span className={styles.tag}>Live</span>
+                <span className={styles.tag}>142 Present</span>
               </div>
             </div>
 
@@ -305,6 +304,8 @@ const features = [
   { icon: '⏱️', title: 'Timed Assessments', text: 'Set time limits, detect tab switching, and flag suspicious behaviour automatically.', tag: 'Proctored' },
   { icon: '🔐', title: 'Role-Based Access', text: 'Separate dashboards for Admins, Teachers, and Students with secure JWT authentication.', tag: 'Secure' },
   { icon: '📱', title: 'Fully Responsive', text: 'Works seamlessly across desktop, tablet, and mobile devices with a polished UI.', tag: 'Mobile-First' },
+  { icon: '📅', title: 'Attendance Recording', text: 'Automatically track and monitor student attendance for every lecture with real-time percentage updates.', tag: 'Auto-Track' },
+  { icon: '✨', title: 'No Internal Marks Stress', text: 'Continuous AI-based evaluation removes the pressure of internal marks — performance is tracked automatically.', tag: 'AI Evaluated' },
 ];
 
 const steps = [

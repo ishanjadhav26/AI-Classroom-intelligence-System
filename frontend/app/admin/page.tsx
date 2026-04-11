@@ -6,14 +6,17 @@ import Sidebar from '@/components/Sidebar';
 import toast from 'react-hot-toast';
 
 // ─── Static Demo Data ────────────────────────────────────────────────────────
-const REVENUE = [
-  { month: 'Jan', amount: 12400 },
-  { month: 'Feb', amount: 15800 },
-  { month: 'Mar', amount: 19200 },
-  { month: 'Apr', amount: 17600 },
-  { month: 'May', amount: 22100 },
-  { month: 'Jun', amount: 26500 },
+const ATTENDANCE_CLASSES = [
+  { subject: 'Artificial Intelligence', present: 31, total: 34 },
+  { subject: 'Database Management',     present: 25, total: 29 },
+  { subject: 'Object Oriented Prog.',   present: 38, total: 41 },
 ];
+const ATTENDANCE_TODAY = {
+  totalClasses: 6,
+  totalPresent: 142,
+  totalStudents: 163,
+  percentage: 87,
+};
 
 const INITIAL_TEACHERS = [
   { id: 't1', name: 'Dr. Raj Sharma',    subject: 'Artificial Intelligence', tests: 7,  students: 34, joined: '12 Jan 2024', email: 'raj.sharma@college.edu',   status: 'Active', role: 'teacher' },
@@ -60,11 +63,24 @@ export default function AdminDashboard() {
 
   if (user && user.role !== 'admin') { router.push('/login'); return null; }
 
-  const totalRevenue = REVENUE.reduce((a, b) => a + b.amount, 0);
-  const maxRevenue = Math.max(...REVENUE.map(r => r.amount));
   const activeStudents = students.filter(s => s.status === 'Active').length;
   const avgScore = Math.round(students.reduce((a, s) => a + s.score, 0) / students.length);
-  const topStudents = [...students].sort((a, b) => b.score - a.score).slice(0, 5);
+
+  // Top 12 students with rank, year, branch
+  const TOP_STUDENTS_DETAIL = [
+    { id: 's4',  name: 'Meera Reddy',      score: 95, rank: 1,  year: 'BE',  branch: 'AIML' },
+    { id: 's1',  name: 'Arjun Mehta',      score: 91, rank: 2,  year: 'TE',  branch: 'AIML' },
+    { id: 's10', name: 'Marcus Chen',      score: 90, rank: 3,  year: 'BE',  branch: 'CS'   },
+    { id: 's6',  name: 'Ananya Singh',     score: 88, rank: 4,  year: 'TE',  branch: 'IT'   },
+    { id: 's13', name: 'Sana Mirza',       score: 87, rank: 5,  year: 'BE',  branch: 'AIML' },
+    { id: 's2',  name: 'Priya Desai',      score: 84, rank: 6,  year: 'SE',  branch: 'CS'   },
+    { id: 's8',  name: 'Maya Kapoor',      score: 81, rank: 7,  year: 'TE',  branch: 'IT'   },
+    { id: 's11', name: 'Tanvi Joshi',      score: 78, rank: 8,  year: 'SE',  branch: 'AIML' },
+    { id: 's3',  name: 'Rohan Gupta',      score: 76, rank: 9,  year: 'BE',  branch: 'CS'   },
+    { id: 's14', name: 'Lucas Bernadette', score: 74, rank: 10, year: 'TE',  branch: 'IT'   },
+    { id: 's7',  name: 'David Okafor',     score: 72, rank: 11, year: 'SE',  branch: 'CS'   },
+    { id: 's15', name: 'Ishaan Bose',      score: 66, rank: 12, year: 'SE',  branch: 'AIML' },
+  ];
 
   const removeTeacher = (id: string) => {
     setTeachers(prev => prev.filter(t => t.id !== id));
@@ -118,12 +134,12 @@ export default function AdminDashboard() {
           {activeTab === 'overview' && (<>
             <div className="stats-grid mb-6">
               {[
-                { icon: '👥', val: students.length + teachers.length + 1, label: 'Total Users',      cls: 'blue'   },
-                { icon: '👨‍🎓', val: students.length,                         label: 'Students',        cls: 'green'  },
-                { icon: '👨‍🏫', val: teachers.length,                          label: 'Teachers',        cls: 'purple' },
-                { icon: '📚', val: courses.length,                           label: 'Active Courses',  cls: 'orange' },
-                { icon: '✅', val: activeStudents,                           label: 'Active Students', cls: 'cyan'   },
-                { icon: '💰', val: `₹${(totalRevenue/1000).toFixed(0)}K`,   label: 'Revenue',         cls: 'green'  },
+                { icon: '👥', val: students.length + teachers.length + 1, label: 'Total Users',             cls: 'blue'   },
+                { icon: '👨‍🎓', val: students.length,                         label: 'Students',               cls: 'green'  },
+                { icon: '👨‍🏫', val: teachers.length,                          label: 'Teachers',               cls: 'purple' },
+                { icon: '📚', val: courses.length,                           label: 'Active Courses',         cls: 'orange' },
+                { icon: '✅', val: activeStudents,                           label: 'Active Students',        cls: 'cyan'   },
+                { icon: '📝', val: 128,                                      label: 'Monthly Tests Conducted', cls: 'green'  },
               ].map(s => (
                 <div key={s.label} className="stat-card">
                   <div className={`stat-icon ${s.cls}`}>{s.icon}</div>
@@ -133,37 +149,61 @@ export default function AdminDashboard() {
             </div>
 
             <div className="grid-2">
-              {/* Revenue bar chart */}
+              {/* Attendance Overview */}
               <div className="glass-card" style={{ padding: 24 }}>
-                <div className="section-title" style={{ marginBottom: 20 }}>📈 Monthly Revenue</div>
-                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 140 }}>
-                  {REVENUE.map(r => (
-                    <div key={r.month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                      <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>₹{(r.amount/1000).toFixed(0)}K</div>
-                      <div style={{ width: '100%', borderRadius: '6px 6px 4px 4px', height: `${(r.amount/maxRevenue)*110}px`, background: 'linear-gradient(180deg,var(--accent-blue),rgba(99,102,241,0.4))', transition: 'height 0.3s' }} />
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>{r.month}</div>
+                <div className="section-title" style={{ marginBottom: 18 }}>📅 Attendance Overview — Today</div>
+                {/* Summary row */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10, marginBottom: 20 }}>
+                  {[
+                    { icon: '🏫', val: ATTENDANCE_TODAY.totalClasses, label: 'Classes Today' },
+                    { icon: '👥', val: ATTENDANCE_TODAY.totalPresent, label: 'Students Present' },
+                    { icon: '📊', val: `${ATTENDANCE_TODAY.percentage}%`, label: 'Attendance Rate' },
+                  ].map(m => (
+                    <div key={m.label} style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: '12px 14px', textAlign: 'center', border: '1px solid rgba(255,255,255,0.06)' }}>
+                      <div style={{ fontSize: 20, marginBottom: 4 }}>{m.icon}</div>
+                      <div style={{ fontWeight: 900, fontSize: 20, color: 'var(--text-primary)' }}>{m.val}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{m.label}</div>
                     </div>
                   ))}
                 </div>
+                {/* Class-wise attendance */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {ATTENDANCE_CLASSES.map((c, i) => {
+                    const pct = Math.round((c.present / c.total) * 100);
+                    return (
+                      <div key={i} style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 10, padding: '10px 14px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                          <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 13 }}>{c.subject}</span>
+                          <span style={{ fontSize: 13, fontWeight: 700, color: pct >= 80 ? 'var(--accent-green)' : 'var(--accent-orange)' }}>{c.present}/{c.total} &nbsp;({pct}%)</span>
+                        </div>
+                        <div style={{ height: 5, background: 'rgba(255,255,255,0.07)', borderRadius: 4, overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${pct}%`, background: pct >= 80 ? 'var(--accent-green)' : 'var(--accent-orange)', borderRadius: 4 }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Leaderboard */}
+              {/* Top Students - 12 with rank, year, branch */}
               <div className="glass-card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ padding: '18px 22px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
                   <div className="section-title">🏆 Top Students</div>
                 </div>
-                {topStudents.map((s, i) => (
-                  <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 22px', borderBottom: i < 4 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: avatarGrad(i), color: 'white', fontWeight: 900, fontSize: 13 }}>
-                      {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`}
+                <div style={{ maxHeight: 340, overflowY: 'auto' }}>
+                  {TOP_STUDENTS_DETAIL.map((s, i) => (
+                    <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 22px', borderBottom: i < 11 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
+                      <div style={{ width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: avatarGrad(i), color: 'white', fontWeight: 900, fontSize: 11, flexShrink: 0 }}>
+                        {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${s.rank}`}
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 13 }}>{s.name}</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.year} · {s.branch}</div>
+                      </div>
+                      <div style={{ fontWeight: 900, fontSize: 15, color: s.score >= 85 ? 'var(--accent-green)' : s.score >= 70 ? 'var(--accent-blue)' : 'var(--accent-orange)' }}>{s.score}%</div>
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 14 }}>{s.name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{s.tests} tests completed</div>
-                    </div>
-                    <div style={{ fontWeight: 900, fontSize: 16, color: s.score >= 85 ? 'var(--accent-green)' : s.score >= 70 ? 'var(--accent-blue)' : 'var(--accent-orange)' }}>{s.score}%</div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
 
